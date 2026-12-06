@@ -100,7 +100,6 @@ function MainTabsNavigator() {
 
 export function RootNavigator() {
   const theme = useTheme();
-  const hasAuthenticated = useAppStore(state => state.user.hasAuthenticated);
   const navTheme = theme.isDark
     ? {
         ...DarkTheme,
@@ -128,70 +127,66 @@ export function RootNavigator() {
   return (
     <NavigationContainer theme={navTheme}>
       <Stack.Navigator
+        initialRouteName="MainTabs"
         screenOptions={{
           headerStyle: { backgroundColor: theme.colors.surface },
           headerTintColor: theme.colors.textPrimary,
           headerShadowVisible: false,
         }}
       >
-        {!hasAuthenticated ? (
-          <Stack.Screen
-            name="Auth"
-            component={AuthScreen}
-            options={{ headerShown: false }}
-          />
-        ) : (
-          <>
-            <Stack.Screen
-              name="MainTabs"
-              component={MainTabsNavigator}
-              options={{ headerShown: false }}
-            />
-            <Stack.Screen
-              name="ProductDetail"
-              component={ProductDetailScreen}
-              options={{
-                title: 'Drop Details',
-                animation: 'fade_from_bottom',
-              }}
-            />
-            <Stack.Screen
-              name="FlashDrop"
-              component={FlashDropScreen}
-              options={{ title: 'Flash Drop' }}
-            />
-            <Stack.Screen
-              name="Checkout"
-              component={CheckoutScreen}
-              options={{ title: 'Checkout' }}
-            />
-            <Stack.Screen
-              name="RewardReveal"
-              component={RewardRevealScreen}
-              options={{ headerShown: false, presentation: 'fullScreenModal' }}
-            />
-            <Stack.Screen
-              name="RewardVault"
-              component={RewardVaultScreen}
-              options={{ title: 'Reward Vault' }}
-            />
-            <Stack.Screen
-              name="MiniGame"
-              component={MiniGameScreen}
-              options={{ title: 'Prize Spin Wheel' }}
-            />
-            <Stack.Screen
-              name="InstagramChallenge"
-              component={InstagramChallengeScreen}
-              options={{ title: '100K Creator Challenge' }}
-            />
-            <Stack.Screen
-              name="DebugTracker"
-              component={DebugTrackerScreen}
-              options={{ title: 'Event Tracker (QA)' }}
-            />
-          </>
-        )}
+        <Stack.Screen
+          name="MainTabs"
+          component={MainTabsNavigator}
+          options={{ headerShown: false }}
+        />
+        <Stack.Screen
+          name="Auth"
+          component={AuthScreen}
+          options={{ title: 'Sign In' }}
+        />
+        <Stack.Screen
+          name="ProductDetail"
+          component={ProductDetailScreen}
+          options={{
+            title: 'Drop Details',
+            animation: 'fade_from_bottom',
+          }}
+        />
+        <Stack.Screen
+          name="FlashDrop"
+          component={FlashDropScreen}
+          options={{ title: 'Flash Drop' }}
+        />
+        <Stack.Screen
+          name="Checkout"
+          component={CheckoutScreen}
+          options={{ title: 'Checkout' }}
+        />
+        <Stack.Screen
+          name="RewardReveal"
+          component={RewardRevealScreen}
+          options={{ headerShown: false, presentation: 'fullScreenModal' }}
+        />
+        <Stack.Screen
+          name="RewardVault"
+          component={RewardVaultScreen}
+          options={{ title: 'Reward Vault' }}
+        />
+        <Stack.Screen
+          name="MiniGame"
+          component={MiniGameScreen}
+          options={{ title: 'Prize Spin Wheel' }}
+        />
+        <Stack.Screen
+          name="InstagramChallenge"
+          component={InstagramChallengeScreen}
+          options={{ title: '100K Creator Challenge' }}
+        />
+        <Stack.Screen
+          name="DebugTracker"
+          component={DebugTrackerScreen}
+          options={{ title: 'Event Tracker (QA)' }}
+        />
       </Stack.Navigator>
     </NavigationContainer>
   );

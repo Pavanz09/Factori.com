@@ -4,7 +4,7 @@ Screens live under `src/screens/<ScreenName>/` with `index.tsx` + `styles.ts`. B
 
 | # | Screen Name | Route | Purpose | State Used | Status |
 | :---: | :--- | :--- | :--- | :--- | :--- |
-| 1 | Login / Signup | `Auth` | Mocked phone OTP (6-digit auto-advance/paste + 30s resend timer) or 1-tap Guest entry with +50 coin welcome bonus | `user` | Updated |
+| 1 | Sign In | `Auth` | Optional Mobile OTP sign-in (6-digit auto-advance/paste + 30s resend timer) opened from Profile (`Sign In with Mobile OTP`) | `user` | Updated |
 | 2 | Home (Product Storefront) | `HomeTab` | **Exclusive Offers** multi-genre 5-slide carousel (Virat Kohli `#18` 5+1 Tee, Birthday Surprise, Gift Loved Ones, Instagram 100K, Movie Pass, Flash Drop), horizontal **Categories** strip, 24h Deal of the Day, Loved by Friends with Squad Share `+50`, Curated Drops grid | `user`, `quests`, `live`, `cart` | Redesigned |
 | 3 | Product Shop | `BrowseTab` | 2-column catalog grid (40 items), search/category/sort filters, wishlist hearts, live viewers/stock, floating `MiniCartBar` | `cart`, `quests`, `user`, `live` | Updated |
 | 4 | Product Detail | `ProductDetail` | Swipeable image carousel, MRP vs sale discount %, ratings, size/color picker, live viewer/stock indicator, contextual Signed Tee / milestone nudge line | `cart`, `quests`, `user`, `live` | Updated |

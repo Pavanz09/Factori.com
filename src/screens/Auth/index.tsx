@@ -1,3 +1,4 @@
+import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import React, { useEffect, useRef, useState } from 'react';
 import {
   KeyboardAvoidingView,
@@ -9,6 +10,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button, showToast, Text } from '../../components';
+import type { RootStackParamList } from '../../navigation/types';
 import { useAppStore } from '../../store/useAppStore';
 import { GUEST_WELCOME_BONUS_COINS } from '../../store/userSlice';
 import { useTheme } from '../../theme';
@@ -18,21 +20,21 @@ import { authStyles } from './styles';
 const OTP_LENGTH = 6;
 const RESEND_SECONDS = 30;
 type TextInputRef = React.ComponentRef<typeof TextInput>;
+type Props = NativeStackScreenProps<RootStackParamList, 'Auth'>;
 
-export default function AuthScreen() {
+export default function AuthScreen({ navigation }: Props) {
   const theme = useTheme();
+  const hasAuthenticated = useAppStore(state => state.user.hasAuthenticated);
   const loginWithPhone = useAppStore(state => state.loginWithPhone);
   const continueAsGuest = useAppStore(state => state.continueAsGuest);
 
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [otpSent, setOtpSent] = useState(false);
-  const [otpDigits, setOtpDigits] = useState<string[]>(
-    Array(OTP_LENGTH).fill(''),
-  );
+  const [otpCode, setOtpCode] = useState('');
   const [resendSeconds, setResendSeconds] = useState(0);
 
-  const otpRefs = useRef<Array<TextInputRef | null>>([]);
+  const otpInputRef = useRef<TextInputRef | null>(null);
 
   useEffect(() => {
     if (resendSeconds <= 0) {
@@ -54,55 +56,49 @@ export default function AuthScreen() {
     triggerHaptic('medium');
     setOtpSent(true);
     setResendSeconds(RESEND_SECONDS);
+    setOtpCode('');
     showToast('Mock OTP sent! Enter any 6 digits', 'success');
-    setTimeout(() => otpRefs.current[0]?.focus(), 120);
+    setTimeout(() => otpInputRef.current?.focus(), 120);
   };
 
-  const handleDigitChange = (index: number, value: string) => {
-    const digitsOnly = value.replace(/\D/g, '');
-    if (digitsOnly.length > 1) {
-      const filled = digitsOnly.slice(0, OTP_LENGTH).split('');
-      const next = Array.from(
-        { length: OTP_LENGTH },
-        (_, i) => filled[i] ?? '',
-      );
-      setOtpDigits(next);
-      const focusIdx = Math.min(OTP_LENGTH - 1, filled.length - 1);
-      otpRefs.current[focusIdx]?.focus();
-      return;
-    }
-
-    const next = [...otpDigits];
-    next[index] = digitsOnly;
-    setOtpDigits(next);
-
-    if (digitsOnly && index < OTP_LENGTH - 1) {
-      otpRefs.current[index + 1]?.focus();
-    }
+  const handleOtpChange = (value: string) => {
+    setOtpCode(value.replace(/\D/g, '').slice(0, OTP_LENGTH));
   };
 
   const handleVerifyOtp = () => {
-    const code = otpDigits.join('');
-    if (code.length < OTP_LENGTH) {
+    if (otpCode.length < OTP_LENGTH) {
       triggerHaptic('warning');
       showToast('Enter all 6 OTP digits', 'info');
       return;
     }
     triggerHaptic('success');
-    loginWithPhone(name || 'Collector', `+91 ${phone.replace(/\D/g, '').slice(-10)}`);
+    loginWithPhone(
+      name || 'Collector',
+      `+91 ${phone.replace(/\D/g, '').slice(-10)}`,
+    );
+    showToast('Signed in successfully!', 'success');
+    if (navigation.canGoBack()) {
+      navigation.goBack();
+    }
   };
 
   const handleGuest = () => {
     triggerHaptic('success');
-    continueAsGuest();
-    showToast(
-      `Welcome! +${GUEST_WELCOME_BONUS_COINS} guest bonus coins added`,
-      'reward',
-    );
+    if (!hasAuthenticated) {
+      continueAsGuest();
+      showToast(
+        `Welcome! +${GUEST_WELCOME_BONUS_COINS} guest bonus coins added`,
+        'reward',
+      );
+    }
+    if (navigation.canGoBack()) {
+      navigation.goBack();
+    }
   };
 
   return (
     <SafeAreaView
+      edges={['bottom']}
       style={[
         authStyles.container,
         { backgroundColor: theme.colors.background },
@@ -122,8 +118,7 @@ export default function AuthScreen() {
             </Text>
             <Text variant="display">Welcome to factori</Text>
             <Text variant="body" color="secondary">
-              Sign in with mobile OTP or jump straight into shopping. Buy 5
-              products to unlock a free Virat Kohli Signed T-Shirt!
+              Sign in with mobile OTP or jump straight into shopping.
             </Text>
           </View>
 
@@ -175,39 +170,46 @@ export default function AuthScreen() {
                 <Text variant="caption" color="secondary">
                   Enter 6-digit OTP (mock: any 6 digits)
                 </Text>
-                <View style={authStyles.otpRow}>
-                  {otpDigits.map((digit, index) => (
-                    <TextInput
-                      key={index}
-                      ref={ref => {
-                        otpRefs.current[index] = ref;
-                      }}
-                      value={digit}
-                      onChangeText={val => handleDigitChange(index, val)}
-                      onKeyPress={e => {
-                        if (
-                          e.nativeEvent.key === 'Backspace' &&
-                          !otpDigits[index] &&
-                          index > 0
-                        ) {
-                          otpRefs.current[index - 1]?.focus();
-                        }
-                      }}
-                      keyboardType="number-pad"
-                      maxLength={1}
-                      style={[
-                        authStyles.otpBox,
-                        {
-                          color: theme.colors.textPrimary,
-                          borderColor: digit
-                            ? theme.colors.primary
-                            : theme.colors.border,
-                          backgroundColor: theme.colors.surfaceElevated,
-                        },
-                      ]}
-                    />
-                  ))}
-                </View>
+                <Pressable
+                  style={authStyles.otpWrapper}
+                  onPress={() => otpInputRef.current?.focus()}
+                >
+                  <View style={authStyles.otpRow} pointerEvents="none">
+                    {Array.from({ length: OTP_LENGTH }, (_, index) => {
+                      const digit = otpCode[index] ?? '';
+                      const isActive = index === otpCode.length;
+                      return (
+                        <View
+                          key={index}
+                          style={[
+                            authStyles.otpBox,
+                            {
+                              borderColor:
+                                digit || isActive
+                                  ? theme.colors.primary
+                                  : theme.colors.border,
+                              backgroundColor: theme.colors.surfaceElevated,
+                            },
+                          ]}
+                        >
+                          <Text variant="h2">{digit}</Text>
+                        </View>
+                      );
+                    })}
+                  </View>
+                  <TextInput
+                    ref={otpInputRef}
+                    value={otpCode}
+                    onChangeText={handleOtpChange}
+                    keyboardType="number-pad"
+                    maxLength={OTP_LENGTH}
+                    autoComplete="sms-otp"
+                    textContentType="oneTimeCode"
+                    caretHidden
+                    accessibilityLabel="6-digit OTP input"
+                    style={authStyles.otpHiddenInput}
+                  />
+                </Pressable>
 
                 <View style={authStyles.rowBetween}>
                   <Text variant="caption" color="muted">

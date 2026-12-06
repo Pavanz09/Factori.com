@@ -27,6 +27,9 @@ export const authStyles = StyleSheet.create({
     paddingVertical: spacing.md,
     fontSize: 16,
   },
+  otpWrapper: {
+    position: 'relative',
+  },
   otpRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -37,9 +40,17 @@ export const authStyles = StyleSheet.create({
     height: 48,
     borderWidth: 1.5,
     borderRadius: radius.md,
-    textAlign: 'center',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  otpHiddenInput: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    opacity: 0.02,
     fontSize: 18,
-    fontWeight: '700',
   },
   rowBetween: {
     flexDirection: 'row',

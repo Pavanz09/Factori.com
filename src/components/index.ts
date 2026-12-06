@@ -13,6 +13,7 @@ export * from './ProgressLadder';
 export * from './SafeImage';
 export * from './ShimmerSilhouette';
 export * from './Skeleton';
+export * from './SplashOverlay';
 export * from './Text';
 export * from './Toast';
 export * from './VibeChatbotModal';

@@ -10,6 +10,7 @@ import {
   GiftBoxItem,
   ProgressLadder,
   SafeImage,
+  showToast,
   Text,
 } from '../../components';
 import { CELEBRITIES, getCelebrityById } from '../../data/celebrities';
@@ -52,6 +53,7 @@ export default function CartScreen({ navigation }: Props) {
   const nextNudge = useAppStore(selectNextLockedNudge);
   const freeShippingUnlocked = useAppStore(selectIsFreeShippingUnlocked);
   const userLevel = useAppStore(state => state.user.level);
+  const isGuest = useAppStore(state => state.user.isGuest);
   const celebrityId = useAppStore(state => state.user.selectedCelebrityId);
   const giftRecipient = useAppStore(state => state.user.giftRecipient);
   const setCelebrity = useAppStore(state => state.setCelebrity);
@@ -73,6 +75,16 @@ export default function CartScreen({ navigation }: Props) {
           } to unlock your free ${celebrity.name} Signed T-Shirt`
         : `Add ${formatINR(nextNudge.remaining)} more to unlock ${nextNudge.rewardTitle}`;
   }
+
+  const handleProceedToCheckout = () => {
+    if (isGuest) {
+      triggerHaptic('warning');
+      showToast('Please sign in before proceeding to payment', 'info');
+      navigation.navigate('Auth');
+      return;
+    }
+    navigation.navigate('Checkout');
+  };
 
   return (
     <SafeAreaView
@@ -332,8 +344,12 @@ export default function CartScreen({ navigation }: Props) {
           </View>
 
           <Button
-            label={`Proceed to Checkout • ${formatINR(orderTotal)}`}
-            onPress={() => navigation.navigate('Checkout')}
+            label={
+              isGuest
+                ? `Sign In to Checkout • ${formatINR(orderTotal)}`
+                : `Proceed to Checkout • ${formatINR(orderTotal)}`
+            }
+            onPress={handleProceedToCheckout}
             haptic="medium"
             fullWidth
           />

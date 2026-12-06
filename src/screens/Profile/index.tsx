@@ -81,6 +81,7 @@ export default function ProfileScreen({ navigation }: Props) {
   const streakHistory = useAppStore(selectStreakHistory);
   const setThemePreference = useAppStore(state => state.setThemePreference);
   const claimDailyCheckIn = useAppStore(state => state.claimDailyCheckIn);
+  const logout = useAppStore(state => state.logout);
   const resetDemoData = useAppStore(state => state.resetDemoData);
   const [refreshing, setRefreshing] = useState(false);
   const tapStateRef = useRef({ count: 0, lastTapAt: 0 });
@@ -201,6 +202,26 @@ export default function ProfileScreen({ navigation }: Props) {
               </Text>
             </View>
           </View>
+
+          {user.isGuest ? (
+            <Button
+              label="Sign In with Mobile OTP"
+              variant="primary"
+              onPress={() => navigation.navigate('Auth')}
+              fullWidth
+            />
+          ) : (
+            <Button
+              label="Sign Out"
+              variant="outline"
+              compact
+              onPress={() => {
+                triggerHaptic('light');
+                logout();
+                showToast('Signed out to Guest mode', 'info');
+              }}
+            />
+          )}
 
           <View style={profileStyles.rowBetween}>
             <Text variant="caption" color="secondary">

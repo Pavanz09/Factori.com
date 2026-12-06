@@ -1,5 +1,9 @@
 # Changelog
 
+## Direct-to-Home Launch & Optional Profile Sign-In (2026-12-07)
+- Removed the blocking initial `Auth` gate in `RootNavigator.tsx` so the app opens straight into `HomeScreen` (`MainTabs`).
+- Moved `Sign In with Mobile OTP` (and `Sign Out` once verified) into `ProfileScreen`, routing smoothly to `AuthScreen` as a stack screen.
+
 ## Home Vibe AI Chatbot & Category Strip (2026-12-06)
 - Added `VibeChatbotModal` (`src/components/VibeChatbotModal/`) and `vibeMatcher.ts` (`src/utils/vibeMatcher.ts`), launched from a compact floating `Vibe AI` button on `HomeScreen`.
 - Added clickable vibe presets (`Aesthetic`, `Cool`, `Birthday`, `Tech`, `Cozy`) and custom text prompt filtering showing **4 products + Load More** (+4 per tap) with direct `Add` to cart actions inside the chatbot sheet.
